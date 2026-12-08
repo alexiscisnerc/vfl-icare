@@ -1,6 +1,8 @@
 /* VFL iCARE: guarda la página y la herramienta de PDF para que abra sin señal.
    La página se pide primero a internet (para recibir cambios) y si no hay señal
-   o tarda más de 3.5 s, se usa la copia guardada. Cambia V al actualizar este archivo. */
+   o tarda más de 1.2 s, se usa la copia guardada; la descarga sigue y la versión
+   nueva se ve la siguiente vez. Cambia V solo si hay que tirar lo guardado
+   (cambiarla hace que todos vuelvan a bajar todo). */
 const V = 'vfl-v1';
 const HOME = new URL('./', self.location).href;
 const PDFLIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
@@ -28,7 +30,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(new Promise(resolve => {
       let done = false;
       const fromCache = async () => (await caches.match(HOME)) || (await caches.match(r, {ignoreSearch: true}));
-      const t = setTimeout(async () => { const c = await fromCache(); if (c && !done) { done = true; resolve(c); } }, 3500);
+      const t = setTimeout(async () => { const c = await fromCache(); if (c && !done) { done = true; resolve(c); } }, 1200);
       fetch(r).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(HOME, copy)); }
         if (!done) { done = true; clearTimeout(t); resolve(res); }
